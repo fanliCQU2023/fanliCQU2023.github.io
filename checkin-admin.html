@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkin 管理 | SPELLs Group</title>
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <style>
+    :root { --ink:#20312a; --muted:#69776e; --green:#426e5c; --green-dark:#315844; --line:#dce6df; --surface:#fff; --soft:#f3f7f4; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 88% 4%, #e5f1e9 0, transparent 31%), #f6f7f3; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { max-width:1040px; margin:auto; padding:32px 24px 80px; }
+    main.login-view { max-width:620px; }
+    .page-top { position:relative; isolation:isolate; overflow:hidden; margin-bottom:26px; padding:26px 32px 30px; border:1px solid #dce9df; border-radius:22px; background:linear-gradient(118deg,#fff 20%,#edf6ef 100%); box-shadow:0 12px 34px rgba(30,66,43,.055); }
+    .login-view .page-top { margin-bottom:18px; padding:23px 28px 26px; }
+    .page-top::after { content:""; position:absolute; z-index:-1; right:-145px; bottom:-185px; width:260px; height:260px; border:1px solid rgba(66,110,92,.10); border-radius:50%; box-shadow:0 0 0 38px rgba(66,110,92,.025),0 0 0 80px rgba(66,110,92,.018); pointer-events:none; }
+    .page-top-meta { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:25px; }
+    .back-link { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:7px 13px; border:1px solid #d1e2d5; border-radius:999px; background:rgba(255,255,255,.94); box-shadow:0 2px 8px rgba(30,66,43,.045); color:var(--green-dark); font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background .15s,border-color .15s,transform .15s; }
+    .back-link:hover { border-color:#abcbb5; background:#fff; transform:translateY(-1px); }
+    .back-link:focus-visible { outline:3px solid rgba(66,110,92,.28); outline-offset:2px; }
+    .eyebrow { width:fit-content; margin:0; padding:7px 11px; border:1px solid #d7e7da; border-radius:999px; background:#f5faf6; color:var(--green); font-size:11px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(27px,3.5vw,36px); letter-spacing:-.035em; line-height:1.25; }
+    h2 { margin:0 0 16px; font-size:20px; letter-spacing:-.02em; }
+    .lead { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .panel { margin-bottom:18px; padding:26px; border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:0 12px 34px rgba(30,66,43,.055); }
+    #login-panel { width:100%; margin:0; padding:32px; }
+    #login-panel, #manager-panel { display:none; }
+    #login-form { display:grid; gap:16px; }
+    label { display:grid; gap:8px; color:#354c3d; font-size:13px; font-weight:700; }
+    input { width:100%; min-width:0; min-height:46px; padding:10px 13px; border:1px solid #cbd8ce; border-radius:10px; background:#fff; color:var(--ink); font:inherit; transition:border-color .15s, box-shadow .15s; }
+    input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(66,110,92,.16); }
+    button { min-height:44px; padding:10px 17px; border:1px solid transparent; border-radius:10px; background:var(--green); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .15s, transform .15s; }
+    button:hover { background:var(--green-dark); transform:translateY(-1px); }
+    button:disabled { opacity:.55; cursor:wait; transform:none; }
+    button.secondary { border-color:var(--line); background:var(--soft); color:var(--green-dark); }
+    button.secondary:hover { background:#e8f0e9; }
+    button.danger { border-color:#f2cfcf; background:#fff7f6; color:#a23c3c; }
+    button.danger:hover { background:#fcebea; }
+    .login-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+    .login-actions button { flex:1 1 160px; }
+    .manager-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; padding:15px 18px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    #account-label { color:var(--green-dark); font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+    .panel-subtitle { margin:-6px 0 20px; color:var(--muted); font-size:14px; }
+    #add-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+    .toolbar h2 { margin:0; }
+    #record-count { display:inline-block; padding:2px 9px; border-radius:999px; background:#e9f3ec; color:var(--green-dark); font-size:13px; vertical-align:middle; }
+    #record-search { width:min(100%,290px); }
+    .records { display:grid; gap:10px; }
+    .record { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fcfdfb; }
+    .record:hover { background:#f8fbf8; border-color:#c9dbcd; }
+    .record-main { display:flex; align-items:center; gap:13px; min-width:0; }
+    .record-avatar { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:12px; background:#e4efe7; color:var(--green-dark); font-size:18px; font-weight:800; }
+    .record-main strong { display:block; margin-bottom:3px; font-size:15px; overflow-wrap:anywhere; }
+    .record-main small { display:block; color:var(--muted); font-size:12px; }
+    .record-actions { display:flex; align-items:center; flex:none; }
+    .record-actions button { min-height:38px; }
+    .password-dialog { width:min(500px,calc(100vw - 28px)); max-height:calc(100vh - 28px); overflow:auto; padding:28px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--ink); box-shadow:0 24px 70px rgba(0,0,0,.25); }
+    .password-dialog::backdrop { background:rgba(22,39,29,.48); }
+    .password-dialog form { display:grid; gap:15px; }
+    .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+    .error { color:#a52c2c; }
+    .success { color:#18734f; }
+    #message { min-height:24px; margin:12px 4px; font-size:14px; }
+    #change-password-message { min-height:20px; margin:0; font-size:13px; }
+    @media(max-width:620px) {
+      main { padding:20px 14px 56px; }
+      .page-top { margin-bottom:20px; padding:20px 21px 24px; border-radius:18px; }
+      .login-view .page-top { padding:20px 21px 24px; }
+      .page-top-meta { align-items:flex-start; flex-direction:column-reverse; gap:14px; margin-bottom:21px; }
+      .page-top::after { right:-160px; bottom:-195px; }
+      .panel, #login-panel { padding:20px; border-radius:16px; }
+      .manager-header { align-items:flex-start; }
+      #add-form { grid-template-columns:1fr; }
+      #add-form button { width:100%; }
+      #record-search { width:100%; }
+      .record { gap:10px; padding:12px; }
+      .record-main { align-items:flex-start; gap:10px; }
+      .record-avatar { width:36px; height:36px; border-radius:10px; }
+      .record-actions button { padding:8px 11px; }
+      .password-dialog { padding:20px; }
+    }
+  </style>
+</head>
+<body>
+<main class="login-view">
+  <header class="page-top">
+    <div class="page-top-meta">
+      <p class="eyebrow">SPELLs Group · Checkin</p>
+      <a class="back-link" href="checkin.html">← 返回签到页</a>
+    </div>
+    <h1>用户与记录管理</h1>
+    <p class="lead">集中查看签到状态，维护成员记录。</p>
+  </header>
+  <p id="loading">正在初始化…</p>
+
+  <section id="login-panel" class="panel">
+    <h2>管理员登录</h2>
+    <form id="login-form" class="row">
+      <label><span id="login-identifier-label">邮箱</span><input id="admin-email" type="email" autocomplete="username" required></label>
+      <label>密码<input id="admin-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">登录</button>
+    </form>
+    <div class="login-actions">
+      <button id="forgot-password" class="secondary" type="button">忘记密码？</button>
+      <button id="open-change-password" class="secondary" type="button">修改密码</button>
+    </div>
+  </section>
+
+  <dialog id="change-password-dialog" class="password-dialog" aria-labelledby="change-password-title">
+    <h2 id="change-password-title">修改密码</h2>
+    <form id="change-password-form" class="row">
+      <label><span id="change-identifier-label">邮箱</span><input id="change-identifier" type="email" autocomplete="username" required></label>
+      <label>当前密码<input id="current-password" type="password" autocomplete="current-password" required></label>
+      <label>新密码<input id="new-password" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>确认新密码<input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p id="change-password-message" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="close-change-password" class="secondary" type="button">取消</button>
+        <button type="submit">确认修改</button>
+      </div>
+    </form>
+  </dialog>
+
+  <section id="manager-panel">
+    <div class="manager-header">
+      <span id="account-label"></span>
+      <button id="logout" class="secondary" type="button">退出登录</button>
+    </div>
+    <section class="panel">
+      <h2>添加新用户</h2>
+      <p class="panel-subtitle">新用户将以“未签到”状态加入列表。</p>
+      <form id="add-form" class="row">
+        <label>姓名<input id="new-name" type="text" maxlength="40" required></label>
+        <button type="submit">添加用户</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="toolbar">
+        <h2>全部记录 <span id="record-count"></span></h2>
+        <input id="record-search" type="search" placeholder="按姓名或位置搜索" aria-label="搜索记录">
+      </div>
+      <div id="records" class="records"></div>
+    </section>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: 'AIzaSyDh3sUuXQm28NolWbjnEZH0RVPmqjXPR0Y',
+    authDomain: 'real-time-location-e5d6a.firebaseapp.com',
+    projectId: 'real-time-location-e5d6a',
+    storageBucket: 'real-time-location-e5d6a.firebasestorage.app',
+    messagingSenderId: '582710674941',
+    appId: '1:582710674941:web:3f2fd4f7da9572414fc594',
+    measurementId: 'G-4MFCN2Z8Z3'
+  };
+  const isLocalPreview = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+  const liveAdminEnabled = false; // 管理员账号和 Firestore 规则配置完成后才开放真实管理
+  const previewUsername = 'admin';
+  const defaultPreviewPassword = '123456';
+  const previewPasswordKey = 'spells_checkin_admin_demo_password';
+  const loading = document.getElementById('loading');
+  const loginPanel = document.getElementById('login-panel');
+  const managerPanel = document.getElementById('manager-panel');
+  const passwordDialog = document.getElementById('change-password-dialog');
+  const passwordMessage = document.getElementById('change-password-message');
+  const message = document.getElementById('message');
+  const recordsElement = document.getElementById('records');
+  let auth = null;
+  let db = null;
+  let unsubscribe = null;
+  let records = [];
+  let adminReady = false;
+  let passwordChangeInProgress = false;
+  let previewTouched = false;
+  let previewLoadId = 0;
+
+  function notify(text, type = '') {
+    message.textContent = text;
+    message.className = type;
+  }
+
+  function notifyPassword(text, type = '') {
+    passwordMessage.textContent = text;
+    passwordMessage.className = type;
+  }
+
+  function showManager(account) {
+    loading.hidden = true;
+    document.querySelector('main').classList.remove('login-view');
+    loginPanel.style.display = 'none';
+    managerPanel.style.display = 'block';
+    document.getElementById('account-label').textContent = account;
+  }
+
+  function showLogin() {
+    loading.hidden = true;
+    document.querySelector('main').classList.add('login-view');
+    managerPanel.style.display = 'none';
+    loginPanel.style.display = 'block';
+  }
+
+  function render() {
+    const query = document.getElementById('record-search').value.trim().toLocaleLowerCase();
+    const visible = records.filter(item => `${item.name} ${item.location}`.toLocaleLowerCase().includes(query));
+    document.getElementById('record-count').textContent = `(${records.length})`;
+    recordsElement.replaceChildren();
+    if (!visible.length) {
+      const empty = document.createElement('p');
+      empty.textContent = records.length ? '没有匹配的记录。' : '暂无记录。';
+      recordsElement.appendChild(empty);
+      return;
+    }
+    for (const item of visible) {
+      const row = document.createElement('div');
+      row.className = 'record';
+      const main = document.createElement('div');
+      main.className = 'record-main';
+      const avatar = document.createElement('span');
+      avatar.className = 'record-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = Array.from(item.name)[0] || '·';
+      const copy = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = item.name;
+      const detail = document.createElement('small');
+      detail.textContent = `${item.location} · ${item.time ? item.time.toLocaleString('zh-CN') : '暂无时间'}`;
+      copy.append(name, detail);
+      main.append(avatar, copy);
+      const actions = document.createElement('div');
+      actions.className = 'record-actions';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'danger';
+      remove.textContent = '删除';
+      remove.addEventListener('click', () => deleteRecord(item, remove));
+      actions.append(remove);
+      row.append(main, actions);
+      recordsElement.appendChild(row);
+    }
+  }
+
+  function requireAdmin() {
+    if (!adminReady) throw new Error('管理员权限尚未验证');
+  }
+
+  async function deleteRecord(item, button) {
+    if (!window.confirm(`确定删除“${item.name}”的签到记录？此操作无法在页面内撤销。`)) return;
+    try {
+      requireAdmin();
+      button.disabled = true;
+      if (isLocalPreview) {
+        previewTouched = true;
+        records = records.filter(record => record.id !== item.id);
+        render();
+      } else {
+        await db.collection('checkins').doc(item.id).delete();
+      }
+      notify(`已删除 ${item.name} 的记录。`, 'success');
+    } catch (error) {
+      notify(`删除失败：${error.message}`, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById('add-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = document.getElementById('new-name').value.trim();
+    if (!name || name.includes('/') || name === '.' || name === '..') return notify('请输入有效姓名，不要包含 /。', 'error');
+    if (records.some(item => item.id === name)) return notify('该用户已存在。', 'error');
+    const button = event.submitter;
+    try {
+      requireAdmin();
+      button.disabled = true;
+      if (isLocalPreview) {
+        previewTouched = true;
+        records.unshift({ id:name, name, location:'未签到', time:new Date() });
+        render();
+      } else {
+        await db.collection('checkins').doc(name).set({ user:name, location:'未签到', time:firebase.firestore.FieldValue.serverTimestamp() });
+      }
+      document.getElementById('new-name').value = '';
+      notify(`已添加 ${name}。`, 'success');
+    } catch (error) {
+      notify(`添加失败：${error.message}`, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.getElementById('record-search').addEventListener('input', render);
+
+  document.getElementById('forgot-password').addEventListener('click', async () => {
+    if (isLocalPreview) {
+      if (!window.confirm('将密码重置为初始密码 123456？')) return;
+      localStorage.removeItem(previewPasswordKey);
+      notify('密码已重置为 123456。', 'success');
+      return;
+    }
+    if (!liveAdminEnabled || !auth) return notify('正式管理员功能尚未配置，暂时无法重置密码。', 'error');
+    const email = document.getElementById('admin-email').value.trim();
+    if (!email) return notify('请先填写管理员邮箱，再点击“忘记密码”。', 'error');
+    try {
+      await auth.sendPasswordResetEmail(email);
+      notify('如邮箱对应有效账号，重置邮件将发送到该邮箱。', 'success');
+    } catch (error) {
+      notify(`发送重置邮件失败：${error.message}`, 'error');
+    }
+  });
+
+  document.getElementById('open-change-password').addEventListener('click', () => {
+    document.getElementById('change-identifier').value = document.getElementById('admin-email').value.trim();
+    notifyPassword('');
+    passwordDialog.showModal();
+  });
+  document.getElementById('close-change-password').addEventListener('click', () => passwordDialog.close());
+  passwordDialog.addEventListener('close', () => {
+    document.getElementById('change-password-form').reset();
+    notifyPassword('');
+  });
+
+  document.getElementById('change-password-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const identifier = document.getElementById('change-identifier').value.trim();
+    const currentPassword = document.getElementById('current-password').value;
+    const nextPassword = document.getElementById('new-password').value;
+    const confirmation = document.getElementById('confirm-password').value;
+    if (!identifier) return notifyPassword('请先填写账号。', 'error');
+    if (nextPassword.length < 6) return notifyPassword('新密码至少需要 6 个字符。', 'error');
+    if (nextPassword !== confirmation) return notifyPassword('两次输入的新密码不一致。', 'error');
+    if (nextPassword === currentPassword) return notifyPassword('新密码不能与当前密码相同。', 'error');
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+      if (isLocalPreview) {
+        if (identifier !== previewUsername) throw new Error('账号错误');
+        if (currentPassword !== (localStorage.getItem(previewPasswordKey) || defaultPreviewPassword)) {
+          throw new Error('当前密码错误');
+        }
+        localStorage.setItem(previewPasswordKey, nextPassword);
+      } else {
+        if (!liveAdminEnabled || !auth) throw new Error('管理员账号尚未配置');
+        passwordChangeInProgress = true;
+        const credential = await auth.signInWithEmailAndPassword(identifier, currentPassword);
+        const grant = await db.collection('checkin_admins').doc(credential.user.uid).get();
+        if (!grant.exists) throw new Error('此账号没有管理员权限');
+        await credential.user.updatePassword(nextPassword);
+        await auth.signOut();
+      }
+      form.reset();
+      document.getElementById('admin-password').value = '';
+      passwordDialog.close();
+      notify('密码已修改，请使用新密码登录。', 'success');
+    } catch (error) {
+      if (!isLocalPreview && auth?.currentUser) await auth.signOut();
+      notifyPassword(`修改密码失败：${error.message}`, 'error');
+    } finally {
+      passwordChangeInProgress = false;
+      showLogin();
+      button.disabled = false;
+    }
+  });
+
+  async function loadPreviewRecords() {
+    const loadId = ++previewLoadId;
+    if (typeof firebase === 'undefined' || !firebase.firestore) {
+      notify('Firebase 脚本未加载，无法读取云端记录。', 'error');
+      return;
+    }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      firebase.firestore().collection('checkins').get().then(snapshot => {
+        if (!adminReady || previewTouched || loadId !== previewLoadId) return;
+        records = snapshot.docs.map(doc => {
+          const data = doc.data();
+          return { id:doc.id, name:data.user || doc.id, location:data.location || '未签到', time:data.time ? data.time.toDate() : null };
+        });
+        render();
+        notify('已载入云端记录。', 'success');
+      }).catch(error => {
+        if (adminReady) notify(`云端记录读取失败：${error.message}`, 'error');
+      });
+    } catch (error) {
+      notify(`云端记录读取失败：${error.message}`, 'error');
+    }
+  }
+
+  if (isLocalPreview) {
+    document.getElementById('login-identifier-label').textContent = '账号';
+    document.getElementById('admin-email').type = 'text';
+    document.getElementById('change-identifier-label').textContent = '账号';
+    document.getElementById('change-identifier').type = 'text';
+    showLogin();
+    document.getElementById('login-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const username = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      if (username !== previewUsername || password !== (localStorage.getItem(previewPasswordKey) || defaultPreviewPassword)) {
+        notify('账号或密码错误。', 'error');
+        return;
+      }
+      document.getElementById('admin-password').value = '';
+      adminReady = true;
+      previewTouched = false;
+      records = [];
+      showManager('admin');
+      render();
+      notify('登录成功。');
+      loadPreviewRecords();
+    });
+    document.getElementById('logout').addEventListener('click', () => {
+      adminReady = false;
+      previewLoadId++;
+      records = [];
+      showLogin();
+      notify('已退出登录。');
+    });
+  } else if (!liveAdminEnabled) {
+    loading.textContent = '管理员功能尚未配置。';
+  } else if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
+    loading.textContent = 'Firebase 加载失败，请检查网络后刷新。';
+  } else {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      auth.onAuthStateChanged(async user => {
+        if (passwordChangeInProgress) return;
+        if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+        adminReady = false;
+        if (!user) { showLogin(); return; }
+        try {
+          const grant = await db.collection('checkin_admins').doc(user.uid).get();
+          if (!grant.exists) {
+            await auth.signOut();
+            notify('此账号没有管理员权限。', 'error');
+            return;
+          }
+          adminReady = true;
+          showManager(user.email || user.uid);
+          unsubscribe = db.collection('checkins').orderBy('time', 'desc').onSnapshot(snapshot => {
+            records = snapshot.docs.map(doc => {
+              const data = doc.data();
+              return { id:doc.id, name:data.user || doc.id, location:data.location || '未签到', time:data.time ? data.time.toDate() : null };
+            });
+            render();
+          }, error => notify(`读取记录失败：${error.message}`, 'error'));
+        } catch (error) {
+          showLogin();
+          notify(`验证管理员权限失败：${error.message}`, 'error');
+        }
+      });
+      document.getElementById('login-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+          await auth.signInWithEmailAndPassword(document.getElementById('admin-email').value.trim(), document.getElementById('admin-password').value);
+          document.getElementById('admin-password').value = '';
+          notify('登录成功，正在验证管理员权限…');
+        } catch (error) {
+          notify(`登录失败：${error.message}`, 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+      document.getElementById('logout').addEventListener('click', () => auth.signOut());
+    } catch (error) {
+      loading.textContent = `初始化失败：${error.message}`;
+    }
+  }
+</script>
+</body>
+</html>
