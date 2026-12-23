@@ -186,9 +186,6 @@
             box-shadow: 0 0 15px rgba(147, 197, 253, 0.15);
         }
         .btn:disabled { cursor: wait; opacity: .55; transform: none; }
-        .feedback { min-height:22px; margin:-16px 0 18px; text-align:center; font-size:13px; color:var(--text-muted); }
-        .feedback.success { color:#18734f; }
-        .feedback.error { color:#b42318; }
 
         /* 实时看板区域 */
         .board { margin-top: 10px; }
@@ -286,6 +283,69 @@
             .status-item { align-items:flex-start; gap:12px; padding:14px; }
             .user-name { overflow-wrap:anywhere; }
         }
+        [hidden] {display:none!important} .input-group {transition:border-color .18s, box-shadow .18s, background-color .18s}
+        .input-group:has(#username:focus), #note:focus {
+            background-color:#fff;
+            border-color:#80aa99;
+            box-shadow:0 0 0 4px rgba(79,118,104,.12);
+        }
+        #username {border-radius:99px}
+        #note {border:1px solid #ccdcd5; border-radius:12px}
+        @media (forced-colors:active) {
+            input:focus-visible {outline:2px solid Highlight}
+        }
+         input {min-width:0} .container {max-width:720px; box-sizing:border-box; min-width:0}
+        .btn-login {color:white; box-shadow:none}
+        #panel, .daily {padding:18px; border-radius:16px; border:1px solid #dce7e1; overflow-wrap:anywhere}
+        #panel {background:#f3f8f5}
+        #entry {margin:14px 0}
+        #note {display:block; background:white; width:100%; box-sizing:border-box; margin-top:6px; text-align:left; font-size:16px}
+        #guide, .muted, .timing, #panel small {color:#596962; font-size:14px}
+        #guide {margin:8px 0}
+        #finish, #confirm-place {width:100%}
+        #confirm-place {margin-top:12px}
+        #location-section .btn-loc.active {background:#e4f5eb; color:#19583f; border-color:#80aa99; box-shadow:none}
+        .location-grid {margin:12px 0 0; gap:8px}
+        .daily {background:white; margin-top:12px; line-height:1.6}
+        .person, .timing {display:flex; align-items:center; gap:4px 16px; flex-wrap:wrap}
+        .person {justify-content:space-between; font-size:18px}
+        .person .past {font-size:14px; padding:3px 12px; border-radius:20px}
+        .past {background:#eff1f4; color:#475569}
+        .timing {margin-top:6px; font-variant-numeric:tabular-nums}
+        .daily dl {display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 16px; margin:12px 0 0; padding-top:12px; border-top:1px solid #e6ede9; text-align:left}
+        .daily dt {font-weight:600; color:#365e50}
+        .daily dd {margin:0}
+        @media(max-width:560px){
+            .navbar {flex-direction:column; padding:12px}
+            .nav-links {padding:0}
+            .daily, #panel {padding:13px}
+            .timing {gap:3px 10px}
+            .checkin-page {padding:10px}
+        }
+        #admin-preview-link a {
+            display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 19px;
+            border:1px solid #c5dcd1; border-radius:99px; background:#edf6f1;
+            font-size:15px; font-weight:600; color:#285744; text-decoration:none;
+            transition:background .16s, border-color .16s;
+        }
+        #admin-preview-link a:hover {background:#deeee5; border-color:#85ad98}
+        #admin-preview-link a:focus-visible {outline:3px solid #41745e; outline-offset:3px}
+        .checkin-page .container {box-shadow:0 16px 48px rgba(28,65,49,.12)}
+        .board {margin-top:24px}
+        .feedback:not(:empty) {margin:12px 0; padding:10px 14px; border-radius:12px; text-align:center; font-size:15px; background:#eef5f3; color:#345b50; overflow-wrap:anywhere}
+        .feedback.error {background:#fff1ed; color:#992c1e}
+        #notice:not(:empty) {
+            position:fixed; z-index:1200; left:50%; transform:translateX(-50%);
+            bottom:calc(28px + env(safe-area-inset-bottom)); pointer-events:none;
+            display:flex; align-items:center; gap:10px; width:max-content; max-width:90vw;
+            background:#194f42; color:white; border-radius:14px; padding:13px 21px;
+            font-size:15px; line-height:1.5; font-weight:600; box-shadow:0 8px 26px #153d4030;
+        }
+        #notice:not(:empty)::before {content:"✓"; background:#c8f5dd; color:#124c39; width:21px; line-height:21px; text-align:center; border-radius:50%}
+        @media (prefers-reduced-motion:no-preference) {
+            #notice:not(:empty) {animation:noticeIn .18s ease-out}
+            @keyframes noticeIn {from {opacity:0; transform:translate(-50%,8px)}}
+        }
     </style>
 </head>
 <body>
@@ -312,21 +372,33 @@
         <h2>SPELLs Group</h2>
         <p class="subtitle">Spin · Photon · Electron · Lattice in Layered Systems</p>
     </div>
-    <p id="admin-preview-link" style="display:none; text-align:center; margin:-7px 0 20px;"><a href="checkin-admin.html">用户管理</a></p>
+    <p id="admin-preview-link" style="display:none; text-align:center; margin:-7px 0 20px;"><a href="checkin-admin.html"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 15q4 1 4 5"/></svg>用户管理</a></p>
 
     <div id="login-section">
         <div class="input-group">
-            <input type="text" id="username" placeholder="输入真实姓名以启用面板..." autocomplete="off">
-            <button class="btn btn-login" onclick="doLogin()">Enter</button>
+            <input type="text" aria-label="姓名" id="username" placeholder="请输入真实姓名" autocomplete="off">
+            <button class="btn btn-login" onclick="doLogin()">进入打卡</button>
         </div>
     </div>
 
+    <section id="panel" hidden>
+        <strong id="greeting"></strong>
+        <div id="entry">
+            <label for="note" id="prompt"></label>
+            <small> · 一句话，最多 100 字</small>
+            <input id="note" type="text" maxlength="100" autocomplete="off">
+        </div>
+        <button hidden class="btn btn-login" id="finish" onclick="submitRecord(null)">结束打卡</button>
+        <p id="guide"></p>
+
     <div id="location-section" class="location-grid">
-        <button class="btn btn-loc" onclick="selectLoc('量子测试中心', this)">量子测试中心</button>
-        <button class="btn btn-loc" onclick="selectLoc('分析测试中心', this)">分析测试中心</button>
-        <button class="btn btn-loc" onclick="selectLoc('科学中心', this)">科学中心</button>
-        <button class="btn btn-loc" onclick="selectLoc('休息区/外出', this)">休息区/外出</button>
+        <button class="btn btn-loc" onclick="selectLoc('量子测试中心')">量子测试中心</button>
+        <button class="btn btn-loc" onclick="selectLoc('分析测试中心')">分析测试中心</button>
+        <button class="btn btn-loc" onclick="selectLoc('科学中心')">科学中心</button>
+        <button class="btn btn-loc" onclick="selectLoc('休息区/外出')">休息区/外出</button>
     </div>
+        <button class="btn btn-login" id="confirm-place" onclick="submitRecord(selectedPlace)">开始打卡</button>
+    </section>
     <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
 
     <div class="board">
@@ -337,6 +409,7 @@
     </div>
 </div>
 </main>
+<div id="notice" role="status" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -368,13 +441,19 @@
         if (event.key === 'Enter') window.doLogin();
     });
 
+    const notice = document.getElementById('notice');
+    let noticeTimer;
     function setFeedback(message, type = '') {
+        clearTimeout(noticeTimer);
+        notice.textContent = '';
+        if (type === 'success') {
+            feedback.textContent = '';
+            notice.textContent = message;
+            noticeTimer = setTimeout(() => { notice.textContent = ''; }, 3000);
+            return;
+        }
         feedback.textContent = message;
         feedback.className = `feedback ${type}`.trim();
-    }
-
-    function setButtonsDisabled(disabled) {
-        document.querySelectorAll('.btn-loc').forEach(button => button.disabled = disabled);
     }
 
     function getVisibleRecords() {
@@ -383,17 +462,120 @@
         return [...previewRecords, ...latestRecords.filter(item => !previewNames.has(item.user))];
     }
 
-    // 登录逻辑
+    const byId = id => document.getElementById(id);
+    const note = byId('note');
+    const finish = byId('finish');
+    const places = byId('location-section');
+    const dayFormat = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai'});
+    const clockFormat = new Intl.DateTimeFormat('zh-CN', {
+        timeZone:'Asia/Shanghai', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    });
+    const asDate = value => value?.toDate?.() || value;
+    const today = () => dayFormat.format(new Date());
+    const activeDay = record => record?.startedAt ? dayFormat.format(asDate(record.startedAt)) : '';
+    let selectedPlace = null;
+    let mode = '';
+
+    function syncPanel() {
+        if (byId('panel').hidden || isSubmitting) return;
+        const user = usernameInput.value;
+        const record = getVisibleRecords().find(row => row.user === user);
+        const current = activeDay(record) === today() ? record : null;
+        const stage = !current ? 'start' : current.endedAt ? 'done' : 'working';
+        const key = today() + stage;
+        if (key !== mode) {
+            note.value = '';
+            selectedPlace = null;
+            mode = key;
+        }
+        byId('greeting').textContent = user + ' · ' + (stage === 'start' ? '今日打卡' :
+            '首次打卡 ' + clockFormat.format(asDate(current.startedAt)));
+        byId('prompt').textContent = stage === 'start' ? '今日任务' : '今日总结';
+        note.placeholder = stage === 'start' ? '今天计划完成什么？' : '今天完成了什么？';
+        byId('entry').hidden = stage === 'done';
+        finish.hidden = stage !== 'working';
+        places.style.display = stage === 'done' ? 'none' : 'grid';
+        byId('guide').textContent = stage === 'done' ? '今日已结束打卡，明天见。' :
+            stage === 'start' ? '填写任务并选择地点，再点击「开始打卡」。' : '如需换地点，请选择后点击「确认更新位置」。';
+        const confirmPlace = byId('confirm-place');
+        confirmPlace.hidden = stage === 'done' || (stage === 'working' && (!selectedPlace || selectedPlace === current.location));
+        confirmPlace.textContent = stage === 'start' ? '开始打卡' : '确认更新位置';
+        places.querySelectorAll('button').forEach(button => {
+            const active = button.textContent === (selectedPlace || current?.location);
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    window.selectLoc = function(location) {
+        if (isSubmitting) return;
+        selectedPlace = location;
+        setFeedback('');
+        syncPanel();
+    };
     window.doLogin = function() {
-        const nameStr = document.getElementById('username').value.trim();
-        if(nameStr === "") return alert("请输入姓名！");
-        document.getElementById('username').value = nameStr;
-        document.getElementById('login-section').style.display = 'none';
-        document.getElementById('location-section').style.display = 'grid';
-        setFeedback(`你好，${nameStr}。请选择当前位置。`);
+        const user = usernameInput.value.trim();
+        if (!user || user.includes('/')) return setFeedback('请输入有效姓名。', 'error');
+        usernameInput.value = user;
+        byId('login-section').hidden = true;
+        byId('panel').hidden = false;
+        setFeedback('');
+        syncPanel();
     };
 
-    // 适配暗色模式的地点颜色映射 (采用半透明背景 + 彩色边框及文字)
+    function changeRecord(old, user, location, text, stamp, expected) {
+        const current = activeDay(old) === today() ? old : null;
+        if ((!current && !location) || current?.endedAt || expected !== today() + (current ? 'working' : 'start'))
+            throw new Error('打卡状态已变化，请核对后重新提交。');
+        if (!current) return {user, location, time:stamp, startedAt:stamp, task:text, summary:'', endedAt:null};
+        if (!location) return {time:stamp, endedAt:stamp, summary:text};
+        return {time:stamp, location};
+    }
+
+    window.submitRecord = async function(location) {
+        if (isSubmitting || byId('panel').hidden) return;
+        const user = usernameInput.value;
+        const expected = mode;
+        syncPanel();
+        if (expected !== mode) return setFeedback('日期或状态已更新，请重新填写。');
+        const text = note.value.trim();
+        const starting = mode.endsWith('start');
+        if (starting && !location) return setFeedback('请先选择地点。', 'error');
+        if ((!location || starting) && !text) {
+            note.focus();
+            return setFeedback(starting ? '请先填写今日任务。' : '请先填写今日总结。', 'error');
+        }
+        isSubmitting = true;
+        byId('panel').querySelectorAll('button,input').forEach(el => el.disabled = true);
+        setFeedback('正在保存…');
+        try {
+            if (isLocalPreview) {
+                const old = getVisibleRecords().find(row => row.user === user);
+                const patch = changeRecord(old, user, location, text, new Date(), expected);
+                previewRecords = [{...old, ...patch}, ...previewRecords.filter(row => row.user !== user)];
+                renderRecords(getVisibleRecords());
+            } else {
+                if (!db) throw new Error('签到服务尚未连接');
+                const ref = db.collection('checkins').doc(user);
+                await db.runTransaction(async tx => {
+                    const snapshot = await tx.get(ref);
+                    const patch = changeRecord(snapshot.data(), user, location, text,
+                        firebase.firestore.FieldValue.serverTimestamp(), expected);
+                    tx.set(ref, patch, {merge:true});
+                });
+            }
+            selectedPlace = null;
+            setFeedback(
+                !location ? '已结束打卡' : starting ? '打卡成功' : '位置已更新', 'success');
+        } catch (error) {
+            setFeedback('提交失败：' + error.message, 'error');
+        } finally {
+            isSubmitting = false;
+            byId('panel').querySelectorAll('button,input').forEach(el => el.disabled = false);
+            syncPanel();
+        }
+    };
+
     function getColorClass(loc) {
         if (loc.includes('量子')) return 'background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);'; // 科技蓝
         if (loc.includes('分析')) return 'background: rgba(192, 132, 252, 0.15); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.3);'; // 紫色
@@ -401,91 +583,40 @@
         return 'background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);'; // 灰色
     }
 
-    // 签到逻辑
-    window.selectLoc = async function(locName, btnElement) {
-        if (isSubmitting) return;
-        const user = document.getElementById('username').value.trim();
-        if (!user) return setFeedback('请先输入姓名。', 'error');
-        
-        // UI 交互：移除其他按钮的高亮，给当前按钮加上 active 类
-        const buttons = document.querySelectorAll('.btn-loc');
-        buttons.forEach(btn => btn.classList.remove('active'));
-        if(btnElement) btnElement.classList.add('active');
-        
-        isSubmitting = true;
-        setButtonsDisabled(true);
-        setFeedback('正在更新状态…');
-
-        try {
-            if (isLocalPreview) {
-                await new Promise(resolve => setTimeout(resolve, 350));
-                previewRecords = previewRecords.filter(item => item.user !== user);
-                previewRecords.unshift({ user, location: locName, time: new Date() });
-                renderRecords(getVisibleRecords());
-                setFeedback(`演示签到：${locName}（不会保存）`, 'success');
-            } else {
-                if (!db) throw new Error('签到服务尚未连接');
-                await db.collection("checkins").doc(user).set({
-                    user,
-                    location: locName,
-                    time: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                setFeedback(`签到成功：${locName}`, 'success');
-            }
-        } catch (error) {
-            console.error('签到失败:', error);
-            setFeedback(`提交失败：${error.message || '请检查网络后重试'}`, 'error');
-        } finally {
-            isSubmitting = false;
-            setButtonsDisabled(false);
-        }
-    };
-
-    function relativeTime(date) {
-        const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
-        if (minutes < 1) return '刚刚';
-        if (minutes < 60) return `${minutes} 分钟前`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours} 小时前`;
-        return `${Math.floor(hours / 24)} 天前`;
-    }
-
     function renderRecords(records) {
-        const listDiv = document.getElementById('status-list');
-        listDiv.innerHTML = "";
-
-        if (!records.length) {
-            const empty = document.createElement('div');
-            empty.className = 'loading-text';
-            empty.textContent = '暂无成员状态记录';
-            listDiv.appendChild(empty);
-            return;
+        syncPanel();
+        const list = byId('status-list');
+        list.replaceChildren();
+        if (!records.length) list.textContent = '暂无打卡记录';
+        function add(parent, tag, text, cls = '') {
+            const el = document.createElement(tag);
+            el.className = cls;
+            el.textContent = text;
+            parent.append(el);
+            return el;
         }
-
-        records.forEach(data => {
-            const dateObj = data.time instanceof Date ? data.time : new Date();
-            const isStale = Date.now() - dateObj.getTime() > 8 * 60 * 60 * 1000;
-            const item = document.createElement('div');
-            item.className = `status-item${isStale ? ' is-stale' : ''}`;
-
-            const name = document.createElement('span');
-            name.className = 'user-name';
-            name.textContent = data.user || '未知成员';
-
-            const detail = document.createElement('div');
-            detail.style.textAlign = 'right';
-            const location = document.createElement('span');
-            location.className = 'user-loc';
-            location.style.cssText = getColorClass(data.location || '未知');
-            location.textContent = data.location || '未知';
-            const time = document.createElement('span');
-            time.className = `time-label${isStale ? ' stale-label' : ''}`;
-            const clock = dateObj.toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit', hour12:false });
-            time.textContent = `${relativeTime(dateObj)} · ${clock}${isStale ? ' · 可能已过期' : ''}`;
-            detail.append(location, time);
-            item.append(name, detail);
-            listDiv.appendChild(item);
-        });
+        for (const row of records) {
+            const date = activeDay(row) || (row.time && dayFormat.format(asDate(row.time)));
+            const done = !!row.endedAt;
+            const card = add(list, 'article', '', 'daily');
+            const head = add(card, 'div', '', 'person');
+            add(head, 'strong', row.user);
+            if (done || !row.location || row.location === '未签到') {
+                add(head, 'span', done ? '已结束' : '未签到', 'past');
+            } else {
+                const badge = add(head, 'span', row.location, 'user-loc');
+                badge.style.cssText = getColorClass(row.location);
+            }
+            const timing = add(card, 'div', '', 'timing');
+            add(timing, 'span', date === today() ? '今天' : date || '日期未知');
+            add(timing, 'span', '首次打卡 ' + (row.startedAt ? clockFormat.format(asDate(row.startedAt)) : '未记录'));
+            if (row.time) add(timing, 'span', (done ? '结束 ' : '更新 ') + clockFormat.format(asDate(row.endedAt || row.time)));
+            const details = add(card, 'dl', '');
+            add(details, 'dt', '任务');
+            add(details, 'dd', row.task || '未填写', row.task ? '' : 'muted');
+            add(details, 'dt', '总结');
+            add(details, 'dd', row.summary || (date === today() && row.startedAt && !done ? '待结束打卡' : '未填写'), row.summary ? '' : 'muted');
+        }
     }
 
     function showConnectionError(error) {
@@ -503,7 +634,9 @@
         document.getElementById('admin-preview-link').style.display = 'block';
     }
 
-    if (typeof firebase === 'undefined') {
+    if (isLocalPreview) {
+        renderRecords([]);
+    } else if (typeof firebase === 'undefined') {
         showConnectionError(new Error('Firebase 脚本加载失败'));
     } else {
         try {
@@ -512,7 +645,7 @@
             db.collection("checkins").orderBy("time", "desc").onSnapshot((snapshot) => {
                 boardTitle.className = '';
                 latestRecords = snapshot.docs.map(doc => {
-                    const data = doc.data();
+                    const data = doc.data({serverTimestamps:'estimate'});
                     return { ...data, time: data.time ? data.time.toDate() : new Date() };
                 });
                 renderRecords(getVisibleRecords());
@@ -522,7 +655,7 @@
         }
     }
 
-    setInterval(() => renderRecords(getVisibleRecords()), 60000);
+    setInterval(() => { if (isLocalPreview || latestRecords.length) renderRecords(getVisibleRecords()); else syncPanel(); }, 30000);
 </script>
 
 <script src="./assets/js/space-auth.js"></script>

@@ -6,99 +6,105 @@
   <title>Checkin 管理 | SPELLs Group</title>
   <link rel="stylesheet" href="./assets/css/style.css">
   <style>
-    :root { --ink:#20312a; --muted:#69776e; --green:#426e5c; --green-dark:#315844; --line:#dce6df; --surface:#fff; --soft:#f3f7f4; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:radial-gradient(circle at 88% 4%, #e5f1e9 0, transparent 31%), #f6f7f3; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-    main { max-width:1040px; margin:auto; padding:32px 24px 80px; }
-    main.login-view { max-width:620px; }
-    .page-top { position:relative; isolation:isolate; overflow:hidden; margin-bottom:26px; padding:26px 32px 30px; border:1px solid #dce9df; border-radius:22px; background:linear-gradient(118deg,#fff 20%,#edf6ef 100%); box-shadow:0 12px 34px rgba(30,66,43,.055); }
-    .login-view .page-top { margin-bottom:18px; padding:23px 28px 26px; }
-    .page-top::after { content:""; position:absolute; z-index:-1; right:-145px; bottom:-185px; width:260px; height:260px; border:1px solid rgba(66,110,92,.10); border-radius:50%; box-shadow:0 0 0 38px rgba(66,110,92,.025),0 0 0 80px rgba(66,110,92,.018); pointer-events:none; }
-    .page-top-meta { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:25px; }
-    .back-link { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:7px 13px; border:1px solid #d1e2d5; border-radius:999px; background:rgba(255,255,255,.94); box-shadow:0 2px 8px rgba(30,66,43,.045); color:var(--green-dark); font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background .15s,border-color .15s,transform .15s; }
-    .back-link:hover { border-color:#abcbb5; background:#fff; transform:translateY(-1px); }
-    .back-link:focus-visible { outline:3px solid rgba(66,110,92,.28); outline-offset:2px; }
-    .eyebrow { width:fit-content; margin:0; padding:7px 11px; border:1px solid #d7e7da; border-radius:999px; background:#f5faf6; color:var(--green); font-size:11px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
-    h1 { margin:0; font-size:clamp(27px,3.5vw,36px); letter-spacing:-.035em; line-height:1.25; }
-    h2 { margin:0 0 16px; font-size:20px; letter-spacing:-.02em; }
-    .lead { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
-    .panel { margin-bottom:18px; padding:26px; border:1px solid var(--line); border-radius:20px; background:var(--surface); box-shadow:0 12px 34px rgba(30,66,43,.055); }
-    #login-panel { width:100%; margin:0; padding:32px; }
-    #login-panel, #manager-panel { display:none; }
-    #login-form { display:grid; gap:16px; }
-    label { display:grid; gap:8px; color:#354c3d; font-size:13px; font-weight:700; }
-    input { width:100%; min-width:0; min-height:46px; padding:10px 13px; border:1px solid #cbd8ce; border-radius:10px; background:#fff; color:var(--ink); font:inherit; transition:border-color .15s, box-shadow .15s; }
-    input:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(66,110,92,.16); }
-    button { min-height:44px; padding:10px 17px; border:1px solid transparent; border-radius:10px; background:var(--green); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .15s, transform .15s; }
-    button:hover { background:var(--green-dark); transform:translateY(-1px); }
-    button:disabled { opacity:.55; cursor:wait; transform:none; }
-    button.secondary { border-color:var(--line); background:var(--soft); color:var(--green-dark); }
-    button.secondary:hover { background:#e8f0e9; }
-    button.danger { border-color:#f2cfcf; background:#fff7f6; color:#a23c3c; }
-    button.danger:hover { background:#fcebea; }
-    .login-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
-    .login-actions button { flex:1 1 160px; }
-    .manager-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; padding:15px 18px; border:1px solid var(--line); border-radius:14px; background:#fff; }
-    #account-label { color:var(--green-dark); font-size:14px; font-weight:700; overflow-wrap:anywhere; }
-    .panel-subtitle { margin:-6px 0 20px; color:var(--muted); font-size:14px; }
-    #add-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; }
-    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
-    .toolbar h2 { margin:0; }
-    #record-count { display:inline-block; padding:2px 9px; border-radius:999px; background:#e9f3ec; color:var(--green-dark); font-size:13px; vertical-align:middle; }
-    #record-search { width:min(100%,290px); }
-    .records { display:grid; gap:10px; }
-    .record { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:#fcfdfb; }
-    .record:hover { background:#f8fbf8; border-color:#c9dbcd; }
-    .record-main { display:flex; align-items:center; gap:13px; min-width:0; }
-    .record-avatar { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:12px; background:#e4efe7; color:var(--green-dark); font-size:18px; font-weight:800; }
-    .record-main strong { display:block; margin-bottom:3px; font-size:15px; overflow-wrap:anywhere; }
-    .record-main small { display:block; color:var(--muted); font-size:12px; }
-    .record-actions { display:flex; align-items:center; flex:none; }
-    .record-actions button { min-height:38px; }
-    .password-dialog { width:min(500px,calc(100vw - 28px)); max-height:calc(100vh - 28px); overflow:auto; padding:28px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--ink); box-shadow:0 24px 70px rgba(0,0,0,.25); }
-    .password-dialog::backdrop { background:rgba(22,39,29,.48); }
-    .password-dialog form { display:grid; gap:15px; }
-    .dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
-    .error { color:#a52c2c; }
-    .success { color:#18734f; }
-    #message { min-height:24px; margin:12px 4px; font-size:14px; }
-    #change-password-message { min-height:20px; margin:0; font-size:13px; }
-    @media(max-width:620px) {
-      main { padding:20px 14px 56px; }
-      .page-top { margin-bottom:20px; padding:20px 21px 24px; border-radius:18px; }
-      .login-view .page-top { padding:20px 21px 24px; }
-      .page-top-meta { align-items:flex-start; flex-direction:column-reverse; gap:14px; margin-bottom:21px; }
-      .page-top::after { right:-160px; bottom:-195px; }
-      .panel, #login-panel { padding:20px; border-radius:16px; }
-      .manager-header { align-items:flex-start; }
-      #add-form { grid-template-columns:1fr; }
-      #add-form button { width:100%; }
-      #record-search { width:100%; }
-      .record { gap:10px; padding:12px; }
-      .record-main { align-items:flex-start; gap:10px; }
-      .record-avatar { width:36px; height:36px; border-radius:10px; }
-      .record-actions button { padding:8px 11px; }
-      .password-dialog { padding:20px; }
-    }
-  </style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:#18343b;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1090px;margin:auto;padding:24px}
+.page-top-meta,.manager-header,.toolbar,.dialog-actions,.login-actions,.back-link,.eyebrow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.page-top-meta{border-bottom:1px solid #d9e4e4;padding-bottom:16px}
+.eyebrow{margin:0;font-size:16px;font-weight:700;letter-spacing:.03em}
+.eyebrow svg{background:#11685e;border-radius:10px;padding:7px;color:white}
+.back-link{font-size:14px;text-decoration:none;color:#355e60;gap:6px;padding:9px 10px;border-radius:8px;white-space:nowrap}
+.back-link:hover,.secondary:hover{background:#deece9;color:#105348}
+h1,h2,p{margin:0}
+h1{margin:24px 0 18px;font-size:26px}
+h2{font-size:19px}
+.login-view{max-width:940px}
+.login-view .page-top-meta{border:0}
+.login-view h1{display:none}
+#login-panel,#manager-panel{display:none}
+.panel,.password-dialog{background:white;border:1px solid #dbe6e5;border-radius:18px;box-shadow:0 10px 34px #153d4109;padding:24px}
+#login-panel{max-width:460px;margin:clamp(18px,7vh,90px) auto 0;padding:36px 40px;box-shadow:0 18px 60px #153d4110}
+#login-panel h2{font-size:26px}
+#login-panel p{margin:6px 0 25px;color:#536b71}
+form,label{display:grid;gap:18px}
+label{gap:7px;font-weight:600;font-size:15px}
+input,button{font:inherit;border-radius:9px;min-height:44px}
+input{width:100%;min-width:0;padding:10px 13px;border:1px solid #cddcdd;background:#fcfefe;color:inherit;font-weight:400}
+input:focus{outline:3px solid #ceeae4;border-color:#307c72}
+input::placeholder{color:#64797f}
+button{cursor:pointer;background:#11685e;border:none;color:white;padding:9px 17px;font-weight:600}
+button:hover{background:#0a5048}
+button:disabled{opacity:.6;cursor:wait}
+#login-form button,#login-form input{min-height:48px;font-size:16px}
+.secondary{background:transparent;color:#21645e;font-size:14px;padding:6px}
+.login-actions{margin-top:14px}
+.password-dialog{width:min(440px,94vw);color:inherit}
+.password-dialog h2{margin-bottom:16px}
+.password-dialog::backdrop{background:#102f3955}
+#message,#loading{margin:12px auto;text-align:center}
+#message:empty,#loading:empty{display:none}
+.error,.danger{color:#a6343c}
+.success{color:#166d52}
+.manager-header{justify-content:flex-end;margin:-61px 0 18px;font-size:14px}
+#account-label{overflow-wrap:anywhere;max-width:38%}
+#account-label:before{content:"管理员 · ";color:#597179}
+#logout{border:1px solid #cddcdd;min-height:36px;padding:5px 12px}
+#manager-panel .panel:first-of-type{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;margin-bottom:16px}
+#add-form{grid-template-columns:minmax(0,300px) auto;gap:10px}
+.toolbar{flex-wrap:wrap;margin-bottom:18px}
+ .filters{margin-left:auto;max-width:100%;width:257px}
+.filters select{font:inherit;color:#21584f;background:#f0f8f5;border:1px solid #c6ded6;border-radius:9px;padding:0 10px;width:100%;min-width:0;min-height:44px}
+.filters select:focus-visible{outline:3px solid #ceeae4}
+#message.success:not(:empty){position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:99;pointer-events:none;display:flex;align-items:center;gap:10px;background:#194f42;color:white;width:max-content;max-width:90vw;padding:13px 21px;border-radius:14px;box-shadow:0 8px 26px #153d4030;margin:0;overflow-wrap:anywhere}
+#message.success:not(:empty)::before{content:"✓";background:#c8f5dd;color:#124c39;border-radius:50%;width:21px;line-height:21px;flex:none}
+@media(prefers-reduced-motion:no-preference){
+#message.success:not(:empty){animation:toast .2s ease-out}
+@keyframes toast{from{opacity:0;transform:translate(-50%,8px)}}}
+@media(max-width:520px){.filters{width:100%}}
+#record-count{font-size:14px;color:#16675e;background:#e4f3ef;padding:3px 9px;border-radius:8px}
+.record,.columns{display:grid;grid-template-columns:1fr 1fr 1.2fr 64px;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #edf1f2;overflow-wrap:anywhere}
+.columns{background:#f1f6f6;color:#526c72;font-size:14px;border-radius:8px}
+.columns span:last-child{text-align:center}
+.record-main{display:flex;align-items:center;gap:10px;min-width:0}
+.record-avatar{display:grid;place-items:center;width:34px;height:34px;flex:none;background:#e4f1ee;color:#23685e;border-radius:50%}
+.record:hover{background:#f9fcfb}
+.record time{font-variant-numeric:tabular-nums;color:#415d65;font-size:14px}
+.place{justify-self:start;background:#e7f4f0;color:#165e51;border-radius:7px;padding:4px 10px;font-size:14px}
+.place.idle{color:#52616e;background:#edf1f5}
+.danger{background:transparent;min-height:36px;width:100%;padding:6px;font-size:14px}
+.danger:hover{background:#fff0ef}
+@media(max-width:720px){
+main{padding:16px}
+.panel,#login-panel,#manager-panel .panel:first-of-type{padding:18px}
+#manager-panel .panel:first-of-type{display:grid}
+.manager-header{margin:0 0 14px;justify-content:space-between}
+#account-label{max-width:65%}
+.columns{display:none}
+.record{grid-template-columns:1fr auto 44px;gap:8px;padding:13px 0}
+.record time{grid-row:2;grid-column:1/4}
+.record-avatar{display:none}
+.eyebrow{font-size:14px;gap:6px}
+.back-link{padding:7px 0}
+}
+</style>
 </head>
 <body>
 <main class="login-view">
   <header class="page-top">
     <div class="page-top-meta">
-      <p class="eyebrow">SPELLs Group · Checkin</p>
-      <a class="back-link" href="checkin.html">← 返回签到页</a>
+      <p class="eyebrow"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M8 14l3 3 5-6"/></svg>SPELLs Group</p>
+      <a class="back-link" href="checkin.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回签到页</a>
     </div>
-    <h1>用户与记录管理</h1>
-    <p class="lead">集中查看签到状态，维护成员记录。</p>
+    <h1>签到管理</h1>
+    
   </header>
   <p id="loading">正在初始化…</p>
 
   <section id="login-panel" class="panel">
-    <h2>管理员登录</h2>
+    <h2>管理员登录</h2><p>登录后可管理课题组成员，查看最新签到记录。</p>
     <form id="login-form" class="row">
-      <label><span id="login-identifier-label">邮箱</span><input id="admin-email" type="email" autocomplete="username" required></label>
-      <label>密码<input id="admin-password" type="password" autocomplete="current-password" required></label>
+      <label><span id="login-identifier-label">邮箱</span><input id="admin-email" placeholder="请输入管理员邮箱" type="email" autocomplete="username" required></label>
+      <label>密码<input id="admin-password" placeholder="请输入密码" type="password" autocomplete="current-password" required></label>
       <button type="submit">登录</button>
     </form>
     <div class="login-actions">
@@ -128,19 +134,21 @@
       <button id="logout" class="secondary" type="button">退出登录</button>
     </div>
     <section class="panel">
-      <h2>添加新用户</h2>
-      <p class="panel-subtitle">新用户将以“未签到”状态加入列表。</p>
+      <h2>添加成员</h2>
+      
       <form id="add-form" class="row">
-        <label>姓名<input id="new-name" type="text" maxlength="40" required></label>
-        <button type="submit">添加用户</button>
+        <label><input aria-label="成员姓名" placeholder="输入新成员姓名" id="new-name" type="text" maxlength="40" required></label>
+        <button type="submit">添加成员</button>
       </form>
     </section>
     <section class="panel">
       <div class="toolbar">
-        <h2>全部记录 <span id="record-count"></span></h2>
-        <input id="record-search" type="search" placeholder="按姓名或位置搜索" aria-label="搜索记录">
+        <h2>成员签到 <span id="record-count"></span></h2>
+        <div class="filters">
+          <select id="record-filter" aria-label="按成员或位置筛选"><option value="">全部成员与位置</option></select>
+        </div>
       </div>
-      <div id="records" class="records"></div>
+      <div class="columns" aria-hidden="true"><span>成员</span><span>位置 / 状态</span><span>最近更新</span><span>操作</span></div><div id="records" class="records"></div>
     </section>
   </section>
   <p id="message" role="status" aria-live="polite"></p>
@@ -180,7 +188,10 @@
   let previewTouched = false;
   let previewLoadId = 0;
 
+  let messageTimer;
   function notify(text, type = '') {
+    clearTimeout(messageTimer);
+    if (type === 'success') messageTimer = setTimeout(() => notify(''), 3000);
     message.textContent = text;
     message.className = type;
   }
@@ -205,10 +216,31 @@
     loginPanel.style.display = 'block';
   }
 
+  const picker = document.getElementById('record-filter');
+  let optionKey = '';
+  picker.addEventListener('change', render);
+  const displayLocation = item => item.location === '休息/外出' ? '休息区/外出' : item.location;
   function render() {
-    const query = document.getElementById('record-search').value.trim().toLocaleLowerCase();
-    const visible = records.filter(item => `${item.name} ${item.location}`.toLocaleLowerCase().includes(query));
-    document.getElementById('record-count').textContent = `(${records.length})`;
+    const groups = ['location','name'].map(field =>
+      [...new Set(records.map(item => field === 'location' ? displayLocation(item) : item.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
+    const key = JSON.stringify(groups);
+    if (key !== optionKey) {
+      optionKey = key;
+      const previous = picker.value;
+      picker.replaceChildren(new Option('全部成员与位置',''));
+      groups.forEach((values,index) => {
+        const group = document.createElement('optgroup');
+        group.label = index ? '成员' : '位置 / 状态';
+        for (const value of values) group.append(new Option(value,(index ? 'name:' : 'location:') + value));
+        if (values.length) picker.append(group);
+      });
+      picker.value = previous;
+      if (picker.selectedIndex < 0) picker.selectedIndex = 0;
+    }
+    const filter = picker.value;
+    const visible = records.filter(item =>
+      !filter || filter === 'name:' + item.name || filter === 'location:' + displayLocation(item));
+    document.getElementById('record-count').textContent = filter ? visible.length + ' / ' + records.length : records.length;
     recordsElement.replaceChildren();
     if (!visible.length) {
       const empty = document.createElement('p');
@@ -228,9 +260,12 @@
       const copy = document.createElement('div');
       const name = document.createElement('strong');
       name.textContent = item.name;
-      const detail = document.createElement('small');
-      detail.textContent = `${item.location} · ${item.time ? item.time.toLocaleString('zh-CN') : '暂无时间'}`;
-      copy.append(name, detail);
+      const place = document.createElement('span');
+      place.className = item.location === '未签到' ? 'place idle' : 'place';
+      place.textContent = displayLocation(item);
+      const updated = document.createElement('time');
+      updated.textContent = item.time ? item.time.toLocaleString('zh-CN', {hour12:false}) : '暂无时间';
+      copy.append(name);
       main.append(avatar, copy);
       const actions = document.createElement('div');
       actions.className = 'record-actions';
@@ -240,7 +275,7 @@
       remove.textContent = '删除';
       remove.addEventListener('click', () => deleteRecord(item, remove));
       actions.append(remove);
-      row.append(main, actions);
+      row.append(main, place, updated, actions);
       recordsElement.appendChild(row);
     }
   }
@@ -293,7 +328,6 @@
       button.disabled = false;
     }
   });
-  document.getElementById('record-search').addEventListener('input', render);
 
   document.getElementById('forgot-password').addEventListener('click', async () => {
     if (isLocalPreview) {
@@ -393,6 +427,7 @@
 
   if (isLocalPreview) {
     document.getElementById('login-identifier-label').textContent = '账号';
+    document.getElementById('admin-email').placeholder = '请输入管理员账号';
     document.getElementById('admin-email').type = 'text';
     document.getElementById('change-identifier-label').textContent = '账号';
     document.getElementById('change-identifier').type = 'text';
