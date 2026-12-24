@@ -322,14 +322,14 @@
             .timing {gap:3px 10px}
             .checkin-page {padding:10px}
         }
-        #admin-preview-link a {
+        #admin-preview-link button {
             display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 19px;
             border:1px solid #c5dcd1; border-radius:99px; background:#edf6f1;
             font-size:15px; font-weight:600; color:#285744; text-decoration:none;
             transition:background .16s, border-color .16s;
         }
-        #admin-preview-link a:hover {background:#deeee5; border-color:#85ad98}
-        #admin-preview-link a:focus-visible {outline:3px solid #41745e; outline-offset:3px}
+        #admin-preview-link button:hover {background:#deeee5; border-color:#85ad98}
+        #admin-preview-link button:focus-visible {outline:3px solid #41745e; outline-offset:3px}
         .checkin-page .container {box-shadow:0 16px 48px rgba(28,65,49,.12)}
         .board {margin-top:24px}
         .feedback:not(:empty) {margin:12px 0; padding:10px 14px; border-radius:12px; text-align:center; font-size:15px; background:#eef5f3; color:#345b50; overflow-wrap:anywhere}
@@ -345,6 +345,40 @@
         @media (prefers-reduced-motion:no-preference) {
             #notice:not(:empty) {animation:noticeIn .18s ease-out}
             @keyframes noticeIn {from {opacity:0; transform:translate(-50%,8px)}}
+        }
+        .navbar .nav-links a {color:#415951}
+        .navbar .nav-links a:is(:hover,.active) {color:#11634e; border-color:#22705b}
+        .checkin-page {align-items:flex-start; padding:clamp(20px,5vh,56px) 16px}
+        .checkin-page .container {max-width:760px; padding:clamp(18px,4vw,36px); background:#fff; box-shadow:0 14px 44px #163e3410}
+        .header-section {text-align:left; margin:0 0 24px}
+        .brand {color:#236753; font-size:14px; font-weight:700; letter-spacing:.06em}
+        .header-section h2 {font-size:28px; line-height:1.35; margin:5px 0; letter-spacing:.02em; color:#183c32}
+        .header-section .subtitle {font-size:13px; line-height:1.6; color:#536960; margin:0}
+        .checkin-page .btn {box-shadow:none; min-height:44px; font-size:15px; border-radius:12px}
+        .checkin-page .btn-login {background:#206850; color:white}
+        .checkin-page .btn-login:hover {background:#15543f}
+        #login-section .input-group {border-radius:16px; margin:0; gap:6px}
+        #username {font-size:16px; padding:10px 12px}
+        .hint {text-align:left; margin:10px 4px 0; font-size:14px; line-height:1.65; color:#536960}
+        #panel .btn-loc {border-color:#cee0d8; background:white}
+        #panel .btn-loc:hover {background:#eaf6ef}
+        .board {display:grid; grid-template-columns:1fr auto; align-items:center; border-top:1px solid #e0ebe5; padding-top:20px}
+        .board h3 {margin:0; font-size:17px; color:#233c34; font-weight:600}
+        #member-total {font-size:14px; color:#426556; font-variant-numeric:tabular-nums}
+        #status-list {grid-column:1/-1; min-width:0}
+        #status-list.no-members {background:#f6f9f7; border-radius:12px; margin-top:16px; text-align:center; padding:24px; color:#586d64}
+        .daily .person {text-align:left}
+        .daily .timing {font-size:14px; color:#51665d}
+        .daily .user-loc {font-size:14px}
+        @media(max-width:768px){
+            .navbar .nav-links {position:static; display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; height:auto; width:100%; margin:0; gap:8px 14px; background:transparent; box-shadow:none; transform:none; padding:0}
+            .navbar {align-items:center; flex-direction:column}
+            .navbar .nav-links a {padding:3px 0; font-size:13px}
+            .location-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+            .checkin-page .btn-loc {padding:8px 2px; font-size:14px}
+            .checkin-page {padding:16px 10px}
+            .header-section h2 {font-size:24px}
+            .hint {font-size:13px}
         }
     </style>
 </head>
@@ -369,16 +403,18 @@
 <main class="checkin-page">
 <div class="container">
     <div class="header-section">
-        <h2>SPELLs Group</h2>
+        <div class="brand">SPELLs Group</div>
+        <h2>课题组打卡</h2>
         <p class="subtitle">Spin · Photon · Electron · Lattice in Layered Systems</p>
     </div>
-    <p id="admin-preview-link" style="display:none; text-align:center; margin:-7px 0 20px;"><a href="checkin-admin.html"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 15q4 1 4 5"/></svg>用户管理</a></p>
+    <p hidden id="admin-preview-link" style="text-align:center; margin:-7px 0 20px;"><button disabled title="管理功能暂未开放" style="cursor:not-allowed"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 15q4 1 4 5"/></svg>用户管理 · 暂未开放</button></p>
 
     <div id="login-section">
         <div class="input-group">
-            <input type="text" aria-label="姓名" id="username" placeholder="请输入真实姓名" autocomplete="off">
+            <input type="text" maxlength="40" aria-label="姓名" id="username" placeholder="请输入真实姓名" autocomplete="off">
             <button class="btn btn-login" onclick="doLogin()">进入打卡</button>
         </div>
+        <p class="hint">首次进入会自动创建成员，点击「开始打卡」才记录时间。</p>
     </div>
 
     <section id="panel" hidden>
@@ -402,7 +438,7 @@
     <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
 
     <div class="board">
-        <h3 id="board-title">当前全员状态</h3>
+        <h3 id="board-title">当前全员状态</h3><span id="member-total"></span>
         <div id="status-list">
             <div class="loading-text">正在同步云端数据...</div>
         </div>
@@ -414,6 +450,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
+<script src="./checkin-mode.js"></script>
 <script>
     // Firebase 配置 (原样保留)
     const firebaseConfig = {
@@ -426,7 +463,7 @@
         measurementId: "G-4MFCN2Z8Z3"
     };
 
-    const isLocalPreview = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+
     let db = null;
     let latestRecords = [];
     let previewRecords = [];
@@ -513,14 +550,44 @@
         setFeedback('');
         syncPanel();
     };
-    window.doLogin = function() {
+    window.doLogin = async function() {
+        if (usernameInput.disabled || byId('login-section').hidden) return;
         const user = usernameInput.value.trim();
-        if (!user || user.includes('/')) return setFeedback('请输入有效姓名。', 'error');
-        usernameInput.value = user;
-        byId('login-section').hidden = true;
-        byId('panel').hidden = false;
-        setFeedback('');
-        syncPanel();
+        if (!user || user.length > 40 || user.includes('/') || ['.', '..'].includes(user) || /^__.*__$/.test(user))
+            return setFeedback('请输入有效姓名（最多 40 字）。', 'error');
+        const enter = byId('login-section').querySelector('button');
+        usernameInput.disabled = enter.disabled = true;
+        try {
+            // Keep null time so the existing orderBy('time') query includes new members.
+            let created = false;
+            const member = {user, location:'未签到', time:null};
+            if (isLocalPreview) {
+                created = !getVisibleRecords().some(row => row.user === user);
+                if (created) previewRecords.push(member);
+            } else {
+                if (!db) throw new Error('签到服务尚未连接');
+                setFeedback('正在核对成员…');
+                const ref = db.collection(collectionName).doc(user);
+                const result = await db.runTransaction(async tx => {
+                    const snap = await tx.get(ref);
+                    if (snap.exists) return {saved:snap.data(), created:false};
+                    tx.set(ref, member);
+                    return {saved:member, created:true};
+                });
+                created = result.created;
+                if (!latestRecords.some(row => row.user === user)) latestRecords.push(result.saved);
+            }
+            usernameInput.value = user;
+            byId('login-section').hidden = true;
+            byId('panel').hidden = false;
+            if (created) setFeedback('新用户建立成功', 'success');
+            else setFeedback('');
+            renderRecords(getVisibleRecords());
+        } catch (error) {
+            setFeedback('无法进入打卡：' + error.message, 'error');
+        } finally {
+            usernameInput.disabled = enter.disabled = false;
+        }
     };
 
     function changeRecord(old, user, location, text, stamp, expected) {
@@ -556,7 +623,7 @@
                 renderRecords(getVisibleRecords());
             } else {
                 if (!db) throw new Error('签到服务尚未连接');
-                const ref = db.collection('checkins').doc(user);
+                const ref = db.collection(collectionName).doc(user);
                 await db.runTransaction(async tx => {
                     const snapshot = await tx.get(ref);
                     const patch = changeRecord(snapshot.data(), user, location, text,
@@ -587,6 +654,8 @@
         syncPanel();
         const list = byId('status-list');
         list.replaceChildren();
+        byId('member-total').textContent = records.length + ' 人';
+        list.classList.toggle('no-members', !records.length);
         if (!records.length) list.textContent = '暂无打卡记录';
         function add(parent, tag, text, cls = '') {
             const el = document.createElement(tag);
@@ -607,6 +676,7 @@
                 const badge = add(head, 'span', row.location, 'user-loc');
                 badge.style.cssText = getColorClass(row.location);
             }
+            if (!row.startedAt && !done && (!row.location || row.location === '未签到')) continue;
             const timing = add(card, 'div', '', 'timing');
             add(timing, 'span', date === today() ? '今天' : date || '日期未知');
             add(timing, 'span', '首次打卡 ' + (row.startedAt ? clockFormat.format(asDate(row.startedAt)) : '未记录'));
@@ -630,10 +700,7 @@
         }
     }
 
-    if (isLocalPreview) {
-        document.getElementById('admin-preview-link').style.display = 'block';
-    }
-
+    if (isTestMode) boardTitle.textContent = '当前全员状态 · 测试库';
     if (isLocalPreview) {
         renderRecords([]);
     } else if (typeof firebase === 'undefined') {
@@ -642,11 +709,11 @@
         try {
             firebase.initializeApp(firebaseConfig);
             db = firebase.firestore();
-            db.collection("checkins").orderBy("time", "desc").onSnapshot((snapshot) => {
+            db.collection(collectionName).orderBy("time", "desc").onSnapshot((snapshot) => {
                 boardTitle.className = '';
                 latestRecords = snapshot.docs.map(doc => {
                     const data = doc.data({serverTimestamps:'estimate'});
-                    return { ...data, time: data.time ? data.time.toDate() : new Date() };
+                    return { ...data, time: data.time ? data.time.toDate() : null };
                 });
                 renderRecords(getVisibleRecords());
             }, showConnectionError);

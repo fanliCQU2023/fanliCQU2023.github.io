@@ -157,7 +157,11 @@ main{padding:16px}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="./checkin-mode.js"></script>
 <script>
+  // Pause all admin handlers, including direct visits and restored sessions.
+  document.getElementById('loading').textContent = '用户管理暂未开放，请返回签到页。';
+  function initializeAdmin() {
   const firebaseConfig = {
     apiKey: 'AIzaSyDh3sUuXQm28NolWbjnEZH0RVPmqjXPR0Y',
     authDomain: 'real-time-location-e5d6a.firebaseapp.com',
@@ -167,7 +171,14 @@ main{padding:16px}
     appId: '1:582710674941:web:3f2fd4f7da9572414fc594',
     measurementId: 'G-4MFCN2Z8Z3'
   };
-  const isLocalPreview = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+
+  if (isTestMode) {
+    document.getElementById('login-identifier-label').textContent = '账号';
+    document.getElementById('admin-email').type = 'text';
+    document.getElementById('admin-email').placeholder = '请输入管理员账号';
+    document.querySelector('.eyebrow').append(' · 测试库');
+    document.querySelector('.login-actions').style.display = 'none';
+  }
   const liveAdminEnabled = false; // 管理员账号和 Firestore 规则配置完成后才开放真实管理
   const previewUsername = 'admin';
   const defaultPreviewPassword = '123456';
@@ -185,8 +196,6 @@ main{padding:16px}
   let records = [];
   let adminReady = false;
   let passwordChangeInProgress = false;
-  let previewTouched = false;
-  let previewLoadId = 0;
 
   let messageTimer;
   function notify(text, type = '') {
@@ -290,11 +299,10 @@ main{padding:16px}
       requireAdmin();
       button.disabled = true;
       if (isLocalPreview) {
-        previewTouched = true;
         records = records.filter(record => record.id !== item.id);
         render();
       } else {
-        await db.collection('checkins').doc(item.id).delete();
+        await db.collection(collectionName).doc(item.id).delete();
       }
       notify(`已删除 ${item.name} 的记录。`, 'success');
     } catch (error) {
@@ -314,11 +322,10 @@ main{padding:16px}
       requireAdmin();
       button.disabled = true;
       if (isLocalPreview) {
-        previewTouched = true;
         records.unshift({ id:name, name, location:'未签到', time:new Date() });
         render();
       } else {
-        await db.collection('checkins').doc(name).set({ user:name, location:'未签到', time:firebase.firestore.FieldValue.serverTimestamp() });
+        await db.collection(collectionName).doc(name).set({ user:name, location:'未签到', time:firebase.firestore.FieldValue.serverTimestamp() });
       }
       document.getElementById('new-name').value = '';
       notify(`已添加 ${name}。`, 'success');
@@ -382,7 +389,7 @@ main{padding:16px}
         if (!liveAdminEnabled || !auth) throw new Error('管理员账号尚未配置');
         passwordChangeInProgress = true;
         const credential = await auth.signInWithEmailAndPassword(identifier, currentPassword);
-        const grant = await db.collection('checkin_admins').doc(credential.user.uid).get();
+        const grant = await db.collection(adminCollection).doc(credential.user.uid).get();
         if (!grant.exists) throw new Error('此账号没有管理员权限');
         await credential.user.updatePassword(nextPassword);
         await auth.signOut();
@@ -401,30 +408,6 @@ main{padding:16px}
     }
   });
 
-  async function loadPreviewRecords() {
-    const loadId = ++previewLoadId;
-    if (typeof firebase === 'undefined' || !firebase.firestore) {
-      notify('Firebase 脚本未加载，无法读取云端记录。', 'error');
-      return;
-    }
-    try {
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      firebase.firestore().collection('checkins').get().then(snapshot => {
-        if (!adminReady || previewTouched || loadId !== previewLoadId) return;
-        records = snapshot.docs.map(doc => {
-          const data = doc.data();
-          return { id:doc.id, name:data.user || doc.id, location:data.location || '未签到', time:data.time ? data.time.toDate() : null };
-        });
-        render();
-        notify('已载入云端记录。', 'success');
-      }).catch(error => {
-        if (adminReady) notify(`云端记录读取失败：${error.message}`, 'error');
-      });
-    } catch (error) {
-      notify(`云端记录读取失败：${error.message}`, 'error');
-    }
-  }
-
   if (isLocalPreview) {
     document.getElementById('login-identifier-label').textContent = '账号';
     document.getElementById('admin-email').placeholder = '请输入管理员账号';
@@ -442,21 +425,18 @@ main{padding:16px}
       }
       document.getElementById('admin-password').value = '';
       adminReady = true;
-      previewTouched = false;
       records = [];
       showManager('admin');
       render();
       notify('登录成功。');
-      loadPreviewRecords();
     });
     document.getElementById('logout').addEventListener('click', () => {
       adminReady = false;
-      previewLoadId++;
       records = [];
       showLogin();
       notify('已退出登录。');
     });
-  } else if (!liveAdminEnabled) {
+  } else if (!liveAdminEnabled && !isTestMode) {
     loading.textContent = '管理员功能尚未配置。';
   } else if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) {
     loading.textContent = 'Firebase 加载失败，请检查网络后刷新。';
@@ -471,15 +451,18 @@ main{padding:16px}
         adminReady = false;
         if (!user) { showLogin(); return; }
         try {
-          const grant = await db.collection('checkin_admins').doc(user.uid).get();
-          if (!grant.exists) {
+          const claims = isTestMode ? (await user.getIdTokenResult()).claims : null;
+          const allowed = isTestMode
+            ? claims.testAdmin === true && user.uid === 'checkin-test-' + claims.testName
+            : (await db.collection(adminCollection).doc(user.uid).get()).exists;
+          if (!allowed) {
             await auth.signOut();
             notify('此账号没有管理员权限。', 'error');
             return;
           }
           adminReady = true;
-          showManager(user.email || user.uid);
-          unsubscribe = db.collection('checkins').orderBy('time', 'desc').onSnapshot(snapshot => {
+          showManager(isTestMode ? claims.testName : user.email || user.uid);
+          unsubscribe = db.collection(collectionName).orderBy('time', 'desc').onSnapshot(snapshot => {
             records = snapshot.docs.map(doc => {
               const data = doc.data();
               return { id:doc.id, name:data.user || doc.id, location:data.location || '未签到', time:data.time ? data.time.toDate() : null };
@@ -496,8 +479,23 @@ main{padding:16px}
         const button = event.submitter;
         button.disabled = true;
         try {
-          await auth.signInWithEmailAndPassword(document.getElementById('admin-email').value.trim(), document.getElementById('admin-password').value);
+          const username = document.getElementById('admin-email').value.trim();
+          const password = document.getElementById('admin-password').value;
           document.getElementById('admin-password').value = '';
+          if (isTestMode) {
+            if (location.origin !== 'http://127.0.0.1:8765')
+              throw new Error('请使用 http://127.0.0.1:8765/checkin-admin.html?mode=test 打开测试登录服务');
+            const response = await fetch('/test-login', {
+              method:'POST', headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({username,password})
+            });
+            if (!response.ok) throw new Error(response.status === 429 ? '请稍后再试' :
+              response.status >= 500 ? '请检查测试服务的 Firebase 配置' : '账号或密码错误');
+            const {token} = await response.json();
+            await auth.signInWithCustomToken(token);
+          } else {
+            await auth.signInWithEmailAndPassword(username,password);
+          }
           notify('登录成功，正在验证管理员权限…');
         } catch (error) {
           notify(`登录失败：${error.message}`, 'error');
@@ -509,6 +507,7 @@ main{padding:16px}
     } catch (error) {
       loading.textContent = `初始化失败：${error.message}`;
     }
+  }
   }
 </script>
 </body>
